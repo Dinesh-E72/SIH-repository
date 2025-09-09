@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alumni Dashboard - AlumniConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">🎓 AlumniConnect</a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" onclick="showPage('dashboard')" class="nav-link active">Dashboard</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('invitations')" class="nav-link">Invitations <span class="badge badge-danger" id="invitationCount">2</span></a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('chat')" class="nav-link">Messages</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('profile')" class="nav-link">My Profile</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('mentoring')" class="nav-link">Mentoring</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="profile-avatar alumni-avatar" id="userAvatar">
+                    <span class="alumni-badge-mini">★</span>
+                    SW
+                </div>
+                <span id="userName">Loading...</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alumni Dashboard Content -->
+    <div id="dashboardPage" class="main-container active">
+        <div class="page-header">
+            <h2>Alumni Dashboard</h2>
+            <p>Welcome back! Here's what's happening in your community.</p>
+        </div>
+        
+        <div style="display: flex; gap: 2rem;">
+            <!-- Main Content Area -->
+            <div style="flex: 2;">
+                <!-- Welcome Section -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3>🏆 Your Alumni Profile</h3>
+                    </div>
+                    <div style="display: flex; gap: 2rem; align-items: center;">
+                        <div class="profile-avatar-large alumni-avatar">
+                            <span class="alumni-badge-large">★</span>
+                            <span id="profileInitials">SW</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h4 id="profileName">Sarah Wilson</h4>
+                            <p id="profilePosition">Software Engineer at Google</p>
+                            <div class="profile-badges" id="profileBadges">
+                                <span class="badge badge-warning">Master Mentor</span>
+                                <span class="badge badge-success">Gold Contributor</span>
+                            </div>
+                        </div>
+                        <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr);">
+                            <div class="stat-item">
+                                <div class="stat-number" id="menteesCount">5</div>
+                                <div class="stat-label">Current Mentees</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="eventsAttended">12</div>
+                                <div class="stat-label">Events Attended</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="connectionsCount">28</div>
+                                <div class="stat-label">Student Connections</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activities -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>📊 Recent Activity</h3>
+                    </div>
+                    <div id="recentActivities" class="activities-list">
+                        <div class="activity-item" style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="font-weight: 600;">New mentee connection</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">John Student requested mentorship</div>
+                            <div style="color: var(--text-light); font-size: 0.8rem;">2 hours ago</div>
+                        </div>
+                        <div class="activity-item" style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="font-weight: 600;">Event RSVP</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">You confirmed attendance for Tech Talk: AI in Industry</div>
+                            <div style="color: var(--text-light); font-size: 0.8rem;">1 day ago</div>
+                        </div>
+                        <div class="activity-item" style="padding: 1rem;">
+                            <div style="font-weight: 600;">New message</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">5 new messages from students</div>
+                            <div style="color: var(--text-light); font-size: 0.8rem;">2 days ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div style="flex: 1;">
+                <!-- Pending Invitations -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h4>📨 Pending Invitations</h4>
+                        <span class="badge badge-warning" id="pendingCount">2</span>
+                    </div>
+                    <div id="pendingInvitations">
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">Guest Speaker Request</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">Career Development Workshop</div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-success btn-sm" onclick="respondToInvitation(1, 'accepted')">Accept</button>
+                                <button class="btn btn-danger btn-sm" onclick="respondToInvitation(1, 'declined')">Decline</button>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem;">
+                            <div style="font-weight: 600; margin-bottom: 0.5rem;">Panel Discussion</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">Industry Trends in Tech</div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-success btn-sm" onclick="respondToInvitation(2, 'accepted')">Accept</button>
+                                <button class="btn btn-danger btn-sm" onclick="respondToInvitation(2, 'declined')">Decline</button>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="#" onclick="showPage('invitations')" class="view-all-link">View All</a>
+                </div>
+                
+                <!-- Upcoming Events -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h4>📅 Upcoming Events</h4>
+                    </div>
+                    <div id="upcomingEvents">
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="font-weight: 600;">Tech Talk: AI in Industry</div>
+                            <div style="color: var(--text-light); font-size: 0.8rem;">March 15, 2025 at 2:00 PM</div>
+                            <span class="badge badge-success">Speaking</span>
+                        </div>
+                        <div style="padding: 1rem;">
+                            <div style="font-weight: 600;">Alumni Networking Mixer</div>
+                            <div style="color: var(--text-light); font-size: 0.8rem;">March 22, 2025 at 6:00 PM</div>
+                            <span class="badge badge-primary">Attending</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Student Requests -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4>🎓 Student Requests</h4>
+                    </div>
+                    <div id="studentRequests">
+                        <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                            <div style="font-weight: 600;">John Student</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">Mentorship request - CSE</div>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                                <button class="btn btn-success btn-sm">Accept</button>
+                                <button class="btn btn-secondary btn-sm">View Profile</button>
+                            </div>
+                        </div>
+                        <div style="padding: 1rem;">
+                            <div style="font-weight: 600;">Jane Doe</div>
+                            <div style="color: var(--text-light); font-size: 0.9rem;">Career guidance - CSE</div>
+                            <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                                <button class="btn btn-success btn-sm">Accept</button>
+                                <button class="btn btn-secondary btn-sm">View Profile</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invitations Page -->
+    <div id="invitationsPage" class="main-container">
+        <div class="page-header">
+            <h2>Event Invitations</h2>
+            <p>Manage your event invitations and RSVPs</p>
+        </div>
+        
+        <div class="events-filter">
+            <button class="filter-btn active" onclick="filterInvitations('all')">All</button>
+            <button class="filter-btn" onclick="filterInvitations('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterInvitations('accepted')">Accepted</button>
+            <button class="filter-btn" onclick="filterInvitations('declined')">Declined</button>
+        </div>
+        
+        <div id="invitationsList" class="invitations-list">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Guest Speaker Request - Career Development Workshop</h3>
+                    <span class="badge badge-warning">Pending</span>
+                </div>
+                <p style="margin-bottom: 1rem;">We would like to invite you to speak at our upcoming Career Development Workshop. Your experience at Google would be invaluable to our students.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-success">Accept Invitation</button>
+                    <button class="btn btn-danger">Decline</button>
+                    <button class="btn btn-secondary">View Details</button>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Panel Discussion - Industry Trends in Tech</h3>
+                    <span class="badge badge-warning">Pending</span>
+                </div>
+                <p style="margin-bottom: 1rem;">Join our panel discussion on the latest industry trends and share your insights with current students and fellow alumni.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button class="btn btn-success">Accept Invitation</button>
+                    <button class="btn btn-danger">Decline</button>
+                    <button class="btn btn-secondary">View Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Edit Page -->
+    <div id="profilePage" class="main-container">
+        <div class="page-header">
+            <h2>My Profile</h2>
+            <p>Update your professional information and connect with students</p>
+        </div>
+        
+        <div style="display: flex; gap: 2rem;">
+            <div class="card" style="flex: 2;">
+                <div class="card-header">
+                    <h3>Profile Information</h3>
+                </div>
+                
+                <form id="profileForm" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">First Name</label>
+                            <input type="text" id="firstName" name="first_name" class="form-control" value="Sarah" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Last Name</label>
+                            <input type="text" id="lastName" name="last_name" class="form-control" value="Wilson" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" class="form-control" value="sarah.wilson@gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" class="form-control" value="+1-555-0123">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="currentPosition">Current Position</label>
+                            <input type="text" id="currentPosition" name="current_position" class="form-control" value="Software Engineer">
+                        </div>
+                        <div class="form-group">
+                            <label for="company">Company</label>
+                            <input type="text" id="company" name="company" class="form-control" value="Google">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" class="form-control" value="Mountain View, CA">
+                        </div>
+                        <div class="form-group">
+                            <label for="graduationYear">Graduation Year</label>
+                            <select id="graduationYear" name="graduation_year" class="form-control">
+                                <option value="2020" selected>2020</option>
+                                <option value="2019">2019</option>
+                                <option value="2018">2018</option>
+                                <option value="2017">2017</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bio">Professional Bio</label>
+                        <textarea id="bio" name="bio" class="form-control textarea" rows="4" 
+                                placeholder="Tell students about your professional journey...">Passionate about AI and machine learning. Love mentoring students and helping them navigate their career paths in technology.</textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="linkedinUrl">LinkedIn URL</label>
+                            <input type="url" id="linkedinUrl" name="linkedin_url" class="form-control" 
+                                   value="https://linkedin.com/in/sarahwilson" placeholder="https://linkedin.com/in/yourprofile">
+                        </div>
+                        <div class="form-group">
+                            <label for="githubUrl">GitHub URL</label>
+                            <input type="url" id="githubUrl" name="github_url" class="form-control" 
+                                   value="https://github.com/sarahwilson" placeholder="https://github.com/yourusername">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" class="btn btn-primary">Update Profile</button>
+                        <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset Changes</button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Profile Preview -->
+            <div class="card" style="flex: 1;">
+                <div class="card-header">
+                    <h3>Profile Preview</h3>
+                </div>
+                <div id="profilePreview">
+                    <div class="profile-avatar-large alumni-avatar" style="margin: 0 auto 1rem;">
+                        <span class="alumni-badge-large">★</span>
+                        SW
+                    </div>
+                    <div style="text-align: center;">
+                        <h4>Sarah Wilson</h4>
+                        <p style="color: var(--text-light);">Software Engineer at Google</p>
+                        <p style="color: var(--text-light); font-size: 0.9rem;">Mountain View, CA</p>
+                        <div class="profile-badges" style="justify-content: center; margin: 1rem 0;">
+                            <span class="badge badge-warning">Master Mentor</span>
+                            <span class="badge badge-success">Gold</span>
+                        </div>
+                        <p style="font-size: 0.9rem; line-height: 1.5;">Passionate about AI and machine learning. Love mentoring students and helping them navigate their career paths in technology.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat Page -->
+    <div id="chatPage" class="main-container">
+        <div class="page-header">
+            <h2>Messages</h2>
+            <p>Connect with students and fellow alumni</p>
+        </div>
+        
+        <div class="chat-container">
+            <div class="chat-sidebar">
+                <div class="chat-sidebar-header">
+                    <h3>Messages</h3>
+                </div>
+                <div class="contacts-search">
+                    <input type="text" placeholder="Search conversations..." id="contactsSearch">
+                </div>
+                <div class="contacts-list">
+                    <div class="contact-item active" onclick="selectAlumniContact(1, 'John Student')">
+                        <div class="contact-name">John Student</div>
+                        <div class="contact-info">Student • CSE</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">That's awesome! I'm really excited...</div>
+                    </div>
+                    <div class="contact-item" onclick="selectAlumniContact(3, 'Jane Doe')">
+                        <div class="contact-name">Jane Doe</div>
+                        <div class="contact-info">Student • IT</div>
+                        <div style="font-size: 0.8rem; color: var(--text-light);">Thank you for the career advice!</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-main" id="chatMain">
+                <div class="chat-header" style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <h4>John Student</h4>
+                    <div style="font-size: 0.8rem; color: var(--text-light);">Student • Computer Science & Engineering</div>
+                </div>
+                <div class="chat-messages" style="flex: 1; padding: 1rem; overflow-y: auto;">
+                    <div class="message received" style="margin-bottom: 1rem;">
+                        <div style="background: var(--bg-light); padding: 0.75rem; border-radius: 12px; max-width: 70%;">
+                            <div>That's awesome! I'm really excited about the AI workshop. What topics will you be covering?</div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem;">1 hour ago</div>
+                    </div>
+                    <div class="message sent" style="margin-bottom: 1rem; text-align: right;">
+                        <div style="background: var(--primary-color); color: white; padding: 0.75rem; border-radius: 12px; max-width: 70%; display: inline-block;">
+                            <div>I'll be talking about machine learning applications in the real world. Also happy to chat about career opportunities at Google!</div>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-light); margin-top: 0.25rem;">30 minutes ago</div>
+                    </div>
+                </div>
+                <div class="chat-input" style="padding: 1rem; border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" placeholder="Type a message..." style="flex: 1; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <button class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mentoring Page -->
+    <div id="mentoringPage" class="main-container">
+        <div class="page-header">
+            <h2>Mentoring Dashboard</h2>
+            <p>Manage your mentoring relationships and help guide the next generation</p>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 2rem;">
+            <div class="card">
+                <div class="card-header">
+                    <h3>Active Mentees</h3>
+                </div>
+                <div>
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">John Student</div>
+                                <div style="color: var(--text-light); font-size: 0.9rem;">CSE • Final Year</div>
+                            </div>
+                            <button class="btn btn-primary btn-sm">Message</button>
+                        </div>
+                    </div>
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <div style="font-weight: 600;">Jane Doe</div>
+                                <div style="color: var(--text-light); font-size: 0.9rem;">IT • Third Year</div>
+                            </div>
+                            <button class="btn btn-primary btn-sm">Message</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h3>Mentoring Requests</h3>
+                    <span class="badge badge-warning">3</span>
+                </div>
+                <div>
+                    <div style="padding: 1rem; border-bottom: 1px solid var(--border-color);">
+                        <div style="font-weight: 600; margin-bottom: 0.5rem;">Alex Johnson</div>
+                        <div style="color: var(--text-light); font-size: 0.9rem; margin-bottom: 1rem;">CSE • Second Year - Interested in AI/ML career path</div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-success btn-sm">Accept</button>
+                            <button class="btn btn-secondary btn-sm">View Profile</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/auth.js"></script>
+    <script>
+        // Initialize alumni dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAlumniDashboard();
+        });
+        
+        function initializeAlumniDashboard() {
+            // Set demo alumni user data
+            window.currentUser = {
+                id: 2,
+                user_id: 'alumni456',
+                first_name: 'Sarah',
+                last_name: 'Wilson',
+                email: 'sarah.wilson@gmail.com',
+                department: 'cse',
+                user_type: 'alumni',
+                current_position: 'Software Engineer',
+                company: 'Google'
+            };
+            
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = '../index.html';
+                return;
+            }
+            
+            // Update user info in navbar
+            document.getElementById('userName').textContent = user.first_name + ' ' + user.last_name;
+            document.getElementById('userAvatar').innerHTML = `<span class="alumni-badge-mini">★</span>${user.first_name.charAt(0)}${user.last_name.charAt(0)}`;
+        }
+        
+        function showPage(pageName) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.main-container');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            const targetPage = document.getElementById(pageName + 'Page');
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // Update navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            event.target.classList.add('active');
+        }
+        
+        function filterInvitations(type) {
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        function respondToInvitation(invitationId, response) {
+            alert(`Responded ${response} to invitation ${invitationId}`);
+            // Update UI to reflect the response
+            if (response === 'accepted') {
+                // Update pending count
+                const pendingCount = document.getElementById('pendingCount');
+                const currentCount = parseInt(pendingCount.textContent);
+                pendingCount.textContent = Math.max(0, currentCount - 1);
+                
+                const invitationCount = document.getElementById('invitationCount');
+                invitationCount.textContent = Math.max(0, parseInt(invitationCount.textContent) - 1);
+            }
+        }
+        
+        function resetForm() {
+            document.getElementById('profileForm').reset();
+        }
+        
+        function selectAlumniContact(userId, userName) {
+            const contacts = document.querySelectorAll('.contact-item');
+            contacts.forEach(contact => contact.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Update chat main area would go here
+        }
+        
+        // Profile form submission
+        document.getElementById('profileForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Profile updated successfully!');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - AlumniConnect</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo">🎓 AlumniConnect</a>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#" onclick="showPage('dashboard')" class="nav-link active">Dashboard</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('events')" class="nav-link">Events</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('chat')" class="nav-link">Messages</a></li>
+                <li class="nav-item"><a href="#" onclick="showPage('profiles')" class="nav-link">Alumni Profiles</a></li>
+            </ul>
+            <div class="user-profile">
+                <div class="profile-avatar" id="userAvatar">JS</div>
+                <span id="userName">Loading...</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Content -->
+    <div id="dashboardPage" class="main-container active">
+        <div class="page-header">
+            <h2>Welcome to Your Dashboard</h2>
+            <p>Stay connected with your academic community</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- Quick Stats -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📊 Quick Stats</h3>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number" id="upcomingEvents">0</div>
+                        <div class="stat-label">Upcoming Events</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="alumniConnections">0</div>
+                        <div class="stat-label">Alumni Connections</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="unreadMessages">0</div>
+                        <div class="stat-label">Unread Messages</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="mentorshipRequests">0</div>
+                        <div class="stat-label">Active Mentorships</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Messages -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">💬 Recent Messages</h3>
+                    <a href="#" onclick="showPage('chat')" class="view-all-link">View All</a>
+                </div>
+                <div id="recentMessages" class="message-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Upcoming Events -->
+            <div class="card full-width">
+                <div class="card-header">
+                    <h3 class="card-title">📅 Upcoming Events</h3>
+                    <a href="#" onclick="showPage('events')" class="view-all-link">View All</a>
+                </div>
+                <div id="upcomingEventsList" class="events-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Department Alumni -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">👥 Department Alumni</h3>
+                </div>
+                <div id="departmentAlumni" class="alumni-preview">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">⚡ Quick Actions</h3>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-primary btn-sm" onclick="showPage('profiles')">Find Alumni</button>
+                    <button class="btn btn-secondary btn-sm" onclick="showPage('chat')">Send Message</button>
+                    <button class="btn btn-success btn-sm" onclick="requestMentorship()">Request Mentorship</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Notifications Panel -->
+        <div class="card notifications-panel">
+            <div class="card-header">
+                <h3 class="card-title">🔔 Notifications</h3>
+                <button class="btn btn-sm btn-secondary" onclick="markAllAsRead()">Mark All Read</button>
+            </div>
+            <div id="notificationsList" class="notifications-list">
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Page -->
+    <div id="eventsPage" class="main-container">
+        <div class="page-header">
+            <h2>Events & Workshops</h2>
+            <p>Participate in workshops, networking events, and career sessions</p>
+        </div>
+        
+        <div class="events-filter">
+            <button class="filter-btn active" onclick="filterEvents('all')">All Events</button>
+            <button class="filter-btn" onclick="filterEvents('workshop')">Workshops</button>
+            <button class="filter-btn" onclick="filterEvents('networking')">Networking</button>
+            <button class="filter-btn" onclick="filterEvents('career')">Career</button>
+            <button class="filter-btn" onclick="filterEvents('seminar')">Seminars</button>
+        </div>
+        
+        <div id="eventsList" class="events-container">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chat/Messages Page -->
+    <div id="chatPage" class="main-container">
+        <div class="page-header">
+            <h2>Messages</h2>
+            <p>Connect and chat with alumni and fellow students</p>
+        </div>
+        
+        <div class="chat-container">
+            <div class="chat-sidebar">
+                <div class="chat-sidebar-header">
+                    <h3>Contacts</h3>
+                    <button class="btn btn-primary btn-sm" onclick="startNewChat()">New Chat</button>
+                </div>
+                <div class="contacts-search">
+                    <input type="text" placeholder="Search contacts..." id="contactsSearch" onkeyup="searchContacts()">
+                </div>
+                <div id="contactsList" class="contacts-list">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chat-main" id="chatMain">
+                <div class="chat-welcome">
+                    <h3>Select a conversation to start messaging</h3>
+                    <p>Choose a contact from the sidebar to begin chatting</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alumni Profiles Page -->
+    <div id="profilesPage" class="main-container">
+        <div class="page-header">
+            <h2>Alumni Profiles</h2>
+            <p>Connect with alumni from your department and others</p>
+        </div>
+        
+        <div class="profiles-filters">
+            <div class="department-filter">
+                <label for="departmentSelect">Department:</label>
+                <select id="departmentSelect" onchange="filterProfiles()">
+                    <option value="all">All Departments</option>
+                    <option value="cse">Computer Science & Engineering</option>
+                    <option value="it">Information Technology</option>
+                    <option value="mechanical">Mechanical Engineering</option>
+                    <option value="eee">Electrical & Electronics</option>
+                    <option value="ece">Electronics & Communication</option>
+                    <option value="csd">Computer Science & Design</option>
+                    <option value="civil">Civil Engineering</option>
+                    <option value="chemical">Chemical Engineering</option>
+                </select>
+            </div>
+            
+            <div class="year-filter">
+                <label for="yearSelect">Graduation Year:</label>
+                <select id="yearSelect" onchange="filterProfiles()">
+                    <option value="all">All Years</option>
+                    <option value="2024">2024</option>
+                    <option value="2023">2023</option>
+                    <option value="2022">2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                    <option value="2019">2019</option>
+                    <option value="2018">2018</option>
+                </select>
+            </div>
+            
+            <div class="search-filter">
+                <input type="text" placeholder="Search alumni..." id="profileSearch" onkeyup="searchProfiles()">
+            </div>
+        </div>
+        
+        <div id="profilesGrid" class="profiles-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Initialize dashboard when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDashboard();
+            loadDashboardData();
+        });
+        
+        function initializeDashboard() {
+            // Set demo user data
+            window.currentUser = {
+                id: 1,
+                user_id: 'student123',
+                first_name: 'John',
+                last_name: 'Student',
+                email: 'john.student@college.edu',
+                department: 'cse',
+                user_type: 'student'
+            };
+            
+            const user = getCurrentUser();
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // Update user info in navbar
+            document.getElementById('userName').textContent = user.first_name + ' ' + user.last_name;
+            document.getElementById('userAvatar').textContent = user.first_name.charAt(0) + user.last_name.charAt(0);
+        }
+        
+        async function loadDashboardData() {
+            try {
+                // Load quick stats (mock data)
+                loadQuickStats();
+                
+                // Load recent messages (mock data)
+                loadRecentMessages();
+                
+                // Load upcoming events (mock data)
+                loadUpcomingEvents();
+                
+                // Load department alumni (mock data)
+                loadDepartmentAlumni();
+                
+                // Load notifications (mock data)
+                loadNotifications();
+                
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+        
+        function loadQuickStats() {
+            // Mock data for demonstration
+            document.getElementById('upcomingEvents').textContent = '3';
+            document.getElementById('alumniConnections').textContent = '8';
+            document.getElementById('unreadMessages').textContent = '2';
+            document.getElementById('mentorshipRequests').textContent = '1';
+        }
+        
+        function loadRecentMessages() {
+            const container = document.getElementById('recentMessages');
+            container.innerHTML = `
+                <div class="message-item">
+                    <div class="message-sender">Sarah Wilson</div>
+                    <div class="message-content">Hey! I saw you're interested in the AI workshop...</div>
+                    <div class="message-time">2 hours ago</div>
+                </div>
+                <div class="message-item">
+                    <div class="message-sender">Mike Chen</div>
+                    <div class="message-content">Hi John! Would you be interested in a mentorship program?</div>
+                    <div class="message-time">1 day ago</div>
+                </div>
+            `;
+        }
+        
+        function loadUpcomingEvents() {
+            const container = document.getElementById('upcomingEventsList');
+            container.innerHTML = `
+                <div class="event-item">
+                    <div class="event-title">Tech Talk: AI in Industry</div>
+                    <div class="event-meta">
+                        <span>📅 March 15, 2025 at 2:00 PM</span>
+                        <span>📍 Main Auditorium</span>
+                    </div>
+                    <div class="event-actions">
+                        <button class="btn btn-primary btn-sm" onclick="rsvpEvent(1, 'attend')">Attend</button>
+                        <button class="btn btn-secondary btn-sm" onclick="rsvpEvent(1, 'maybe')">Maybe</button>
+                    </div>
+                </div>
+                <div class="event-item">
+                    <div class="event-title">Alumni Networking Mixer</div>
+                    <div class="event-meta">
+                        <span>📅 March 22, 2025 at 6:00 PM</span>
+                        <span>📍 Campus Cafeteria</span>
+                    </div>
+                    <div class="event-actions">
+                        <button class="btn btn-primary btn-sm" onclick="rsvpEvent(2, 'attend')">Attend</button>
+                        <button class="btn btn-secondary btn-sm" onclick="rsvpEvent(2, 'maybe')">Maybe</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function loadDepartmentAlumni() {
+            const container = document.getElementById('departmentAlumni');
+            container.innerHTML = `
+                <div class="profile-card">
+                    <div class="profile-avatar-large alumni-avatar">
+                        <span class="alumni-badge-large">★</span>
+                        MC
+                    </div>
+                    <div class="profile-name">Mike Chen</div>
+                    <div class="profile-position">Senior Developer</div>
+                    <div class="profile-company">Microsoft</div>
+                    <div class="profile-badges">
+                        <span class="badge badge-primary">Speaker</span>
+                        <span class="badge badge-warning">Silver</span>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary btn-sm" onclick="startChat(3)">Message</button>
+                        <button class="btn btn-secondary btn-sm">View Profile</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function filterEvents(type) {
+            // Update active filter button
+            const buttons = document.querySelectorAll('.filter-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter logic would go here
+            loadEvents(); // For now, just reload all events
+        }
+        
+        function filterProfiles() {
+            // Filter logic would go here
+            loadAlumniProfiles(); // For now, just reload all profiles
+        }
+        
+        function searchProfiles() {
+            // Search logic would go here
+            const query = document.getElementById('profileSearch').value;
+            console.log('Searching for:', query);
+        }
+        
+        function searchContacts() {
+            // Search logic would go here
+            const query = document.getElementById('contactsSearch').value;
+            console.log('Searching contacts:', query);
+        }
+        
+        function rsvpEvent(eventId, response) {
+            alert(`RSVP ${response} for event ${eventId} - Feature would be implemented with API call`);
+        }
+        
+        function startChat(userId) {
+            showPage('chat');
+            // Select the contact in chat
+            setTimeout(() => {
+                const contacts = document.querySelectorAll('.contact-item');
+                contacts.forEach(contact => contact.classList.remove('active'));
+                // Logic to highlight selected contact would go here
+            }, 100);
+        }
+        
+        function selectContact(userId, userName) {
+            // Update UI to show selected contact
+            const contacts = document.querySelectorAll('.contact-item');
+            contacts.forEach(contact => contact.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            // Load chat interface for this contact
+            const chatMain = document.getElementById('chatMain');
+            chatMain.innerHTML = `
+                <div class="chat-header">
+                    <h4>${userName}</h4>
+                </div>
+                <div class="chat-messages" style="flex: 1; padding: 1rem; overflow-y: auto;">
+                    <div class="message received">
+                        <div class="message-content">Hey! I saw you're interested in the AI workshop. I'm one of the speakers!</div>
+                        <div class="message-time">2 hours ago</div>
+                    </div>
+                    <div class="message sent">
+                        <div class="message-content">That's awesome! I'm really excited about it.</div>
+                        <div class="message-time">1 hour ago</div>
+                    </div>
+                </div>
+                <div class="chat-input" style="padding: 1rem; border-top: 1px solid var(--border-color);">
+                    <div style="display: flex; gap: 1rem;">
+                        <input type="text" placeholder="Type a message..." style="flex: 1; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 6px;">
+                        <button class="btn btn-primary">Send</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function startNewChat() {
+            alert('New Chat feature would open a dialog to select recipients');
+        }
+        
+        function requestMentorship() {
+            alert('Mentorship request feature - would open a form to request mentorship from alumni');
+        }
+        
+        function markAllAsRead() {
+            const notifications = document.querySelectorAll('.notification-item.unread');
+            notifications.forEach(notification => {
+                notification.classList.remove('unread');
+            });
+        }
+    </script>
+</body>
+</html>d">
+                    <div class="profile-avatar alumni-avatar">
+                        <span class="alumni-badge-mini">★</span>
+                        SW
+                    </div>
+                    <div class="profile-name">Sarah Wilson</div>
+                    <div class="profile-position">Software Engineer at Google</div>
+                    <div class="profile-badges">
+                        <span class="badge badge-warning">Mentor</span>
+                        <span class="badge badge-success">Gold</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="startChat(2)">Connect</button>
+                </div>
+                <div class="profile-card">
+                    <div class="profile-avatar alumni-avatar">
+                        <span class="alumni-badge-mini">★</span>
+                        MC
+                    </div>
+                    <div class="profile-name">Mike Chen</div>
+                    <div class="profile-position">Senior Developer at Microsoft</div>
+                    <div class="profile-badges">
+                        <span class="badge badge-primary">Speaker</span>
+                        <span class="badge badge-warning">Silver</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="startChat(3)">Connect</button>
+                </div>
+            `;
+        }
+        
+        function loadNotifications() {
+            const container = document.getElementById('notificationsList');
+            container.innerHTML = `
+                <div class="notification-item unread">
+                    <div class="notification-content">Sarah Wilson sent you a message</div>
+                    <div class="notification-time">2 hours ago</div>
+                </div>
+                <div class="notification-item">
+                    <div class="notification-content">New event: Tech Talk AI in Industry</div>
+                    <div class="notification-time">1 day ago</div>
+                </div>
+                <div class="notification-item">
+                    <div class="notification-content">Mike Chen accepted your connection request</div>
+                    <div class="notification-time">2 days ago</div>
+                </div>
+            `;
+        }
+        
+        function showPage(pageName) {
+            // Hide all pages
+            const pages = document.querySelectorAll('.main-container');
+            pages.forEach(page => page.classList.remove('active'));
+            
+            // Show selected page
+            const targetPage = document.getElementById(pageName + 'Page');
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            
+            // Update navigation
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            
+            // Load page-specific data
+            switch (pageName) {
+                case 'events':
+                    loadEvents();
+                    break;
+                case 'chat':
+                    loadChatContacts();
+                    break;
+                case 'profiles':
+                    loadAlumniProfiles();
+                    break;
+            }
+        }
+        
+        function loadEvents() {
+            const container = document.getElementById('eventsList');
+            container.innerHTML = `
+                <div class="event-card">
+                    <div class="event-header">
+                        <div>
+                            <div class="event-title">Tech Talk: AI in Industry</div>
+                            <div class="event-meta">
+                                <div class="event-meta-item">📅 March 15, 2025 at 2:00 PM</div>
+                                <div class="event-meta-item">📍 Main Auditorium</div>
+                                <div class="event-meta-item">👥 25/100 attending</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-primary">Workshop</span>
+                    </div>
+                    <div class="event-description">
+                        Join industry experts as they discuss the latest trends in AI and machine learning. 
+                        Presented by alumni from Google and Microsoft.
+                    </div>
+                    <div class="event-actions">
+                        <button class="btn btn-primary" onclick="rsvpEvent(1, 'attend')">Attend</button>
+                        <button class="btn btn-secondary" onclick="rsvpEvent(1, 'maybe')">Maybe</button>
+                        <button class="btn btn-danger" onclick="rsvpEvent(1, 'skip')">Skip</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function loadChatContacts() {
+            const container = document.getElementById('contactsList');
+            container.innerHTML = `
+                <div class="contact-item" onclick="selectContact(2, 'Sarah Wilson')">
+                    <div class="contact-name">Sarah Wilson</div>
+                    <div class="contact-info">Alumni • Software Engineer at Google</div>
+                </div>
+                <div class="contact-item" onclick="selectContact(3, 'Mike Chen')">
+                    <div class="contact-name">Mike Chen</div>
+                    <div class="contact-info">Alumni • Senior Developer at Microsoft</div>
+                </div>
+            `;
+        }
+        
+        function loadAlumniProfiles() {
+            const container = document.getElementById('profilesGrid');
+            container.innerHTML = `
+                <div class="profile-card">
+                    <div class="profile-avatar-large alumni-avatar">
+                        <span class="alumni-badge-large">★</span>
+                        SW
+                    </div>
+                    <div class="profile-name">Sarah Wilson</div>
+                    <div class="profile-position">Software Engineer</div>
+                    <div class="profile-company">Google</div>
+                    <div class="profile-badges">
+                        <span class="badge badge-warning">Mentor</span>
+                        <span class="badge badge-success">Gold</span>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="btn btn-primary btn-sm" onclick="startChat(2)">Message</button>
+                        <button class="btn btn-secondary btn-sm">View Profile</button>
+                    </div>
+                </div>
+                <div class="profile-car

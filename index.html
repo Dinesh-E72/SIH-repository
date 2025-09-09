@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlumniConnect - Login & Signup</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>🎓 AlumniConnect</h1>
+                <p>Connect with your academic community</p>
+            </div>
+            
+            <!-- Tab Navigation -->
+            <div class="auth-tabs">
+                <button type="button" class="tab-btn active" onclick="showAuthForm('login')">Login</button>
+                <button type="button" class="tab-btn" onclick="showAuthForm('signup')">Sign Up</button>
+            </div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <div class="form-group">
+                    <label for="loginUserId">Student/Alumni ID</label>
+                    <input type="text" id="loginUserId" name="user_id" class="form-control" placeholder="Enter your ID" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" name="password" class="form-control" placeholder="Enter your password" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="loginUserType">Login As</label>
+                    <select id="loginUserType" name="user_type" class="form-control" required>
+                        <option value="">Select your role</option>
+                        <option value="student">Current Student</option>
+                        <option value="alumni">Alumni</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Login</button>
+            </form>
+            
+            <!-- Signup Form -->
+            <form id="signupForm" class="auth-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="firstName">First Name</label>
+                        <input type="text" id="firstName" name="first_name" class="form-control" placeholder="First name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="lastName">Last Name</label>
+                        <input type="text" id="lastName" name="last_name" class="form-control" placeholder="Last name" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signupUserId">Student/Alumni ID</label>
+                    <input type="text" id="signupUserId" name="user_id" class="form-control" placeholder="Create your unique ID" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="your.email@domain.com" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="signupPassword">Password</label>
+                        <input type="password" id="signupPassword" name="password" class="form-control" placeholder="Create password" required minlength="6">
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+                        <input type="password" id="confirmPassword" name="confirm_password" class="form-control" placeholder="Confirm password" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="department">Department</label>
+                        <select id="department" name="department" class="form-control" required>
+                            <option value="">Select Department</option>
+                            <option value="cse">Computer Science & Engineering</option>
+                            <option value="it">Information Technology</option>
+                            <option value="mechanical">Mechanical Engineering</option>
+                            <option value="eee">Electrical & Electronics Engineering</option>
+                            <option value="ece">Electronics & Communication Engineering</option>
+                            <option value="csd">Computer Science & Design</option>
+                            <option value="civil">Civil Engineering</option>
+                            <option value="chemical">Chemical Engineering</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="signupUserType">I am a</label>
+                        <select id="signupUserType" name="user_type" class="form-control" required onchange="toggleYearFields()">
+                            <option value="">Select type</option>
+                            <option value="student">Current Student</option>
+                            <option value="alumni">Alumni</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-row" id="yearFields">
+                    <div class="form-group">
+                        <label for="batchYear">Batch Year</label>
+                        <select id="batchYear" name="batch_year" class="form-control">
+                            <option value="">Select batch year</option>
+                            <option value="2025">2025</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                            <option value="2017">2017</option>
+                            <option value="2016">2016</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="graduationYearGroup" style="display: none;">
+                        <label for="graduationYear">Graduation Year</label>
+                        <select id="graduationYear" name="graduation_year" class="form-control">
+                            <option value="">Select graduation year</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                            <option value="2021">2021</option>
+                            <option value="2020">2020</option>
+                            <option value="2019">2019</option>
+                            <option value="2018">2018</option>
+                            <option value="2017">2017</option>
+                            <option value="2016">2016</option>
+                            <option value="2015">2015</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Create Account</button>
+            </form>
+            
+            <div id="authMessage" class="auth-message" style="display: none;"></div>
+            
+            <div class="demo-info">
+                <p><strong>Demo Accounts (for testing):</strong></p>
+                <p>Student: ID = student123, Password = demo123</p>
+                <p>Alumni: ID = alumni456, Password = demo123</p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="auth.js"></script>
+</body>
+</html>
